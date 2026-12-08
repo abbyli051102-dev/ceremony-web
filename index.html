@@ -1,210 +1,49 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1.0,
-                 viewport-fit=cover">
-  <title>SECOND CHANCE BITES｜食物的第二次机会</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-
-<body>
-  <main id="game">
-
-    <!-- 游戏画布 -->
-    <canvas id="canvas"></canvas>
-
-    <!-- 摄像头预览 -->
-    <video
-      id="video"
-      autoplay
-      muted
-      playsinline
-      webkit-playsinline>
-    </video>
-
-    <!-- 摄像头关键点预览 -->
-    <canvas
-      id="handPreview"
-      width="320"
-      height="240">
-    </canvas>
-
-    <!-- 顶部积分信息 -->
-    <div id="hud">
-      <div class="pill">
-        <small>spoiled</small>
-        <strong id="spoiled">0</strong>
-      </div>
-
-      <div class="pill">
-        <small>time</small>
-        <strong id="time">60</strong>
-      </div>
-
-      <div class="pill score">
-        <small>score</small>
-        <strong id="score">0</strong>
-      </div>
-    </div>
-
-    <!-- 生命 -->
-    <div id="lives">♥ ♥ ♥</div>
-
-    <!-- 底部操作栏 -->
-    <div id="bottom">
-      <div id="message">
-        握拳抓取食物，张掌释放
-      </div>
-
-      <div class="buttons">
-        <button id="cameraBtn" type="button">
-          📷 开启摄像头
-        </button>
-
-        <button id="mouseBtn" type="button">
-          🖱 鼠标体验
-        </button>
-
-        <button id="pauseBtn" type="button">
-          ⏸ 暂停
-        </button>
-
-        <button id="restartBtn" type="button">
-          ↻ 重玩
-        </button>
-      </div>
-    </div>
-
-    <!-- 开始弹窗 -->
-    <div id="modal">
-      <div class="modalCard">
-        <div class="eyebrow">
-          SECOND CHANCE BITES
-        </div>
-
-        <h1 id="modalTitle">
-          食物的第二次机会
-        </h1>
-
-        <p id="modalText">
-          新鲜食材落入左右移动的汤锅，
-          变质食材抓住后向左右两侧丢弃。
-          握拳抓取，张掌释放。
-          汤锅每10秒加速，达到1000分解锁湖畔关卡！
-        </p>
-
-        <div class="modalButtons">
-          <button id="startCamera" type="button">
-            📷 摄像头手势开始
-          </button>
-
-          <button id="startMouse" type="button">
-            🖱 鼠标 / 触屏试玩
-          </button>
-        </div>
-
-        <p class="footnote">
-          摄像头需要 HTTPS 或 localhost，
-          首次使用需要联网加载 MediaPipe。
-        </p>
-      </div>
-    </div>
-
-    <!-- 暂停提示 -->
-    <div id="pauseOverlay" class="hidden">
-      <div class="pauseCard">
-        <h2>游戏已暂停</h2>
-        <p>点击继续，重新开始拯救食物！</p>
-        <button id="resumeBtn" type="button">
-          ▶ 继续游戏
-        </button>
-      </div>
-    </div>
-
-    <!-- 关卡信息 -->
-    <div id="stageBadge">LEVEL 1 · 厨房拯救 · 1000分过关</div>
-    <div id="bodyGuide" class="hidden">双臂向左伸 ← 左移　|　双臂向右伸 → 右移</div>
-
-    <!-- 第一关通关 · 17张菜品幸运抽卡 -->
-    <section id="levelTransition" class="hidden" aria-label="幸运美食抽卡">
-      <div class="transitionCard">
-        <div class="drawTopline"><span class="drawSpark">✦</span> SECOND CHANCE BITES <span class="drawSpark">✦</span></div>
-        <div class="drawSuccess">LEVEL 01 · COMPLETE</div>
-        <h2>你的幸运美食，即将揭晓！</h2>
-        <p class="drawIntro">成功拯救食物 · 从17道美食中抽取今日惊喜</p>
-        <div class="drawDivider"><span>✳</span> LUCKY FOOD DRAW <span>✳</span></div>
-        <div class="drawMachine" id="drawMachine">
-          <div class="drawGlow"></div>
-          <div class="drawTrack" id="cardWheel" aria-label="旋转抽取美食卡片"></div>
-          <div class="drawMarker drawMarkerTop">▼</div>
-          <div class="drawMarker drawMarkerBottom">▲</div>
-          <div class="drawEdge drawEdgeLeft"></div>
-          <div class="drawEdge drawEdgeRight"></div>
-        </div>
-        <div id="drawStatus" class="drawStatus" aria-live="polite">✦ 17张幸运卡片即将圆形旋转洗牌…</div>
-        <div id="luckyReveal" class="hidden" aria-live="polite">
-          <div class="luckyBurst">✧ ✦ ✳ ✦ ✧</div>
-          <div class="luckyLabel">CONGRATULATIONS · 幸运揭晓</div>
-          <div class="luckyDish"><img id="luckyImage" alt="抽中的幸运菜品"></div>
-          <h3 id="luckyName"></h3>
-          <p>幸运美食已解锁！下一站：湖畔露营</p>
-        </div>
-        <button id="enterLevel2" disabled>🎪 进入第二关 →</button>
-        <div class="drawFootnote">每次通关随机抽取 · 17款菜品机会均等</div>
-      </div>
-    </section>
-
-    <!-- 排行榜 -->
-    <section id="rankingOverlay" class="hidden">
-      <div class="rankCard">
-        <div class="eyebrow">SECOND CHANCE BITES</div>
-        <h2>🏆 无限模式排行榜</h2>
-        <p id="rankSummary"></p>
-        <ol id="rankingList"></ol>
-        <button id="rankRestart">↻ 再玩一次</button>
-      </div>
-    </section>
-
-    <!-- 最终美食结算 -->
-    <div id="foodResult" class="food-result hidden">
-      <div class="food-result-card">
-
-        <div class="food-result-eyebrow">
-          SECOND CHANCE BITES
-        </div>
-
-        <h2>你今天只能吃到...</h2>
-
-        <div class="food-result-image-wrap">
-          <img
-            id="resultFoodImage"
-            src=""
-            alt="今日美食">
-        </div>
-
-        <h3 id="resultFoodName">
-          今日美食
-        </h3>
-
-        <p class="food-result-score">
-          最终积分：
-          <span id="resultFinalScore">0</span>
-        </p>
-
-        <p id="resultFoodMessage"></p>
-
-        <button id="resultRestartBtn" type="button">
-          ↻ 再玩一次
-        </button>
-
-      </div>
-    </div>
-
-  </main>
-
-  <script src="level2.js" defer></script>
-  <script src="script.js" defer></script>
-</body>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>SECOND CHANCE BITES</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <main id="stage">
+            <canvas id="world" width="1200" height="720"></canvas>
+            <header>
+                <span>SECOND CHANCE / BITES</span>
+                <span id="hud"></span>
+                <button id="music">♫</button>
+                <button id="pause">Ⅱ</button>
+            </header>
+            <section id="overlay">
+                <small> A FOOD RESCUE ADVENTURE / 01</small>
+                <h1>
+                    SECOND<br>CHANCE<br>BITES.
+                </h1>
+                <p>食物拯救计划 · 小番茄逃生记</p>
+                <p id="bootStatus">正在初始化游戏…</p>
+                <button id="start" disabled>START →</button>
+            </section>
+            <aside id="cameraPanel">
+                <div class="cameraView">
+                    <video id="cam" autoplay muted playsinline></video>
+                    <canvas id="cameraBones"></canvas>
+                </div>
+                <small id="tracking">摄像头未开启</small>
+                <button id="retryCamera">开启 / 重连摄像头</button>
+            </aside>
+            <footer id="hint"></footer>
+            <button id="floatingPause" aria-label="Pause" style="position:absolute;top:12px;left:12px;z-index:11;background:#ffffed;color:#405c43;border:0;border-radius:14px;padding:10px 15px;display:none" onclick="document.getElementById('pause').click()">II</button>
+        </main>
+        <script>
+            window.addEventListener('error', function(e) {
+                var t = document.getElementById('tracking');
+                t.textContent = '游戏错误：' + (e.message || '资源加载失败');
+                var b = document.getElementById('bootStatus');
+                if (b)
+                    b.textContent = t.textContent;
+            });
+        </script>
+        <script defer src="script.js" onerror="document.getElementById('bootStatus').textContent='script.js 加载失败，请检查文件位置'"></script>
+    </body>
 </html>

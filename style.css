@@ -1287,3 +1287,42 @@ header {
     display: block;
     pointer-events: none;
 }
+
+/* Reward card depth interaction: independent of the opening animation. */
+.packcards .rewardcard {
+    position: relative;
+    z-index: 1;
+    cursor: pointer;
+    perspective: 900px;
+    touch-action: manipulation;
+}
+
+.packcards .rewardcard .fullcard {
+    display: block;
+    transform: translate3d(0, 0, 0) scale(1);
+    transform-origin: center;
+    transition: transform 420ms cubic-bezier(.2, .75, .25, 1),
+                filter 420ms ease;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+.packcards .rewardcard.is-forward {
+    z-index: 3;
+}
+
+.packcards .rewardcard.is-forward .fullcard {
+    transform: translate3d(0, -4%, 70px) scale(1.32);
+    filter: drop-shadow(0 18px 15px #0006);
+}
+
+.packcards .rewardcard:focus-visible {
+    outline: 2px solid #ffffed;
+    outline-offset: 5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .packcards .rewardcard .fullcard {
+        transition-duration: 0ms;
+    }
+}

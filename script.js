@@ -791,8 +791,8 @@ function openPack() { if (mode !== 'pack' || packOpening)
 } let won = pool.slice(0, 2), token = runToken, level = selectedLevel; setTimeout(() => { if (token !== runToken || mode !== 'pack' || level !== selectedLevel)
     return; mode = 'packcards'; skinCredits += won.length; progressStorage.setItem('rescueSkinCredits', String(skinCredits)); for (let n of won)
     if (!cards.includes(n))
-        cards.push(n); progressStorage.setItem('rescueCards', JSON.stringify(cards)); unlocked = Math.min(24, Math.max(unlocked, selectedLevel + 1)); progressStorage.setItem('rescueLevel', unlocked); panel(`<div class="shade packshade"><div class="confetti">${Array.from({ length: 45 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--r:${i * 53}deg;--d:${i % 7 * .09}s;--h:${i * 47 % 360}"></i>`).join('')}</div><div class="packcards">${won.map((n, i) => `<div class="rewardcard" style="--i:${i}">${cardMarkup(n)}</div>`).join('')}</div><div class="packactions"><button id="album">收集册 · ${cards.length}/20</button><button id="next">返回关卡</button></div></div>`, [['album', collection], ['next', levelMenu]]); if (gameType() !== 1)
-    setTimeout(() => { if (token === runToken && mode === 'packcards' && selectedLevel === level && (gameType() !== 1))
+        cards.push(n); progressStorage.setItem('rescueCards', JSON.stringify(cards)); unlocked = Math.min(24, Math.max(unlocked, selectedLevel + 1)); progressStorage.setItem('rescueLevel', unlocked); panel(`<div class="shade packshade"><div class="confetti">${Array.from({ length: 45 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--r:${i * 53}deg;--d:${i % 7 * .09}s;--h:${i * 47 % 360}"></i>`).join('')}</div><div class="packcards">${won.map((n, i) => `<div class="rewardcard" role="button" tabindex="0" aria-pressed="false" aria-label="查看卡片 ${n}" style="--i:${i}">${cardMarkup(n)}</div>`).join('')}</div><div class="packactions"><button id="album">收集册 · ${cards.length}/20</button><button id="next">返回关卡</button></div></div>`, [['album', collection], ['next', levelMenu]]); const preview = enableRewardCardPreview(); if (gameType() !== 1)
+    setTimeout(() => { if (token === runToken && mode === 'packcards' && selectedLevel === level && (gameType() !== 1) && !preview.interacted)
         levelMenu(); }, 4500); }, 1700); }
 const priorCollection = collection;
 collection = function () { priorCollection(); document.querySelectorAll('.cardgrid > div').forEach((el, i) => { let n = Array.from({ length: 20 }, (_, i) => i + 1)[i]; if (cards.includes(n))
@@ -1254,3 +1254,33 @@ draw = function () { drawWithPause(); if (paused && activeModes.includes(mode)) 
     text('PAUSED', 600, 360, 56, '#ffffed');
 } };
 home();
+
+// Reward cards: click to bring forward, click again to return.
+function enableRewardCardPreview() {
+    const rewardCards = [...document.querySelectorAll('.packcards .rewardcard')];
+    const state = { interacted: false };
+
+    function toggleCard(card) {
+        state.interacted = true;
+        const shouldExpand = !card.classList.contains('is-forward');
+
+        rewardCards.forEach((item) => {
+            const expanded = item === card && shouldExpand;
+            item.classList.toggle('is-forward', expanded);
+            item.setAttribute('aria-pressed', String(expanded));
+        });
+    }
+
+    rewardCards.forEach((card) => {
+        card.addEventListener('click', () => toggleCard(card));
+        card.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                event.stopPropagation();
+                toggleCard(card);
+            }
+        });
+    });
+
+    return state;
+}

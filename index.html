@@ -11,13 +11,13 @@
 
 <body>
 
-    <!-- 游戏主界面 -->
+    <!-- 游戏主容器 -->
     <main id="stage">
 
         <!-- 游戏画布 -->
         <canvas id="world" width="1200" height="720"></canvas>
 
-        <!-- 游戏状态与控制按钮 -->
+        <!-- 游戏顶部控制栏 -->
         <header>
             <span>SECOND CHANCE / BITES</span>
             <span id="hud"></span>
@@ -28,6 +28,7 @@
 
         <!-- 游戏初始化界面 -->
         <section id="overlay">
+
             <small>A FOOD RESCUE ADVENTURE / 01</small>
 
             <h1>
@@ -43,9 +44,10 @@
             <button id="start" disabled>
                 START →
             </button>
+
         </section>
 
-        <!-- 摄像头及手势识别区域 -->
+        <!-- 摄像头与手势识别区域 -->
         <aside id="cameraPanel">
 
             <div class="cameraView">
@@ -61,10 +63,12 @@
 
             </div>
 
+            <!-- 摄像头连接状态 -->
             <small id="tracking">
                 摄像头未开启
             </small>
 
+            <!-- 摄像头重连按钮 -->
             <button id="retryCamera">
                 开启 / 重连摄像头
             </button>
@@ -74,7 +78,7 @@
         <!-- 游戏操作提示 -->
         <footer id="hint"></footer>
 
-        <!-- 独立暂停按钮 -->
+        <!-- 游戏悬浮暂停按钮 -->
         <button
             id="floatingPause"
             aria-label="Pause"
@@ -96,7 +100,7 @@
 
     </main>
 
-    <!-- 游戏异常检测 -->
+    <!-- 游戏运行异常检测 -->
     <script>
         window.addEventListener('error', function (e) {
 
@@ -114,11 +118,12 @@
         });
     </script>
 
-    <!-- 加载游戏交互代码 -->
+    <!-- 加载游戏交互脚本 -->
     <script
         defer
         src="script.js"
         onerror="document.getElementById('bootStatus').textContent='script.js 加载失败，请检查文件位置'">
     </script>
+
 </body>
 </html>

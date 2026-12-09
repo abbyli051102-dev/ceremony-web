@@ -832,6 +832,29 @@ detect = function (t) {
         }
         let q = r.worldLandmarks?.[0] || p, angles = [[5, 6, 8], [9, 10, 12], [13, 14, 16], [17, 18, 20]].map(([a, b, c]) => fingerAngle(q[a], q[b], q[c])), dist = (a, b) => Math.hypot(q[a].x - q[b].x, q[a].y - q[b].y, q[a].z - q[b].z), palm = Math.max(.001, dist(0, 9)), x = (1 - p[9].x) * W;
         if (mode === 'catch') {
+            // Level 01: prioritize thumb-index pinch over a closed fist.
+            if (selectedLevel === 1) {
+                if (paused) return;
+                const gap = dist(4, 8) / palm;
+                const curled = angles.slice(1).filter(a => a < 145).length >= 2;
+                const indexReach = dist(8, 5) / palm;
+                const pinch = curled && (angles[0] > 135 || indexReach > 0.65 || (pinchBase !== null && gap < 0.55));
+                if (pinch) {
+                    fistBase = null;
+                    pinchBase = gap;
+                    const target = 0.55 + 0.90 * clamp((gap - 0.12) / 1.35, 0, 1);
+                    potScale += (target - potScale) * 0.35;
+                } else {
+                    pinchBase = null;
+                    if (angles.filter(a => a < 125).length >= 3) {
+                        if (!fistBase) fistBase = { x, pot: catchX };
+                        catchX = clamp(fistBase.pot + (x - fistBase.x) * 1.65, 100, W - 100);
+                    } else {
+                        fistBase = null;
+                    }
+                }
+                return;
+            }
             let fist = angles.filter(a => a < 125).length >= 3;
             if (fist) {
                 if (!fistBase)

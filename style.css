@@ -1,30 +1,25 @@
 @import url('https://fonts.googleapis.com/css2?family=Oleo+Script+Swash+Caps&display=swap');
-
 * {
     box-sizing: border-box;
 }
-
 body {
     margin: 0;
     background: #111324;
     color: #f9e9c9;
     font-family: Georgia,'Microsoft YaHei',serif;
 }
-
 #stage {
     position: relative;
     width: 100vw;
     height: 100dvh;
     overflow: hidden;
 }
-
 canvas {
     width: 100%;
     height: 100%;
     object-fit: contain;
     background: #15172a;
 }
-
 header {
     position: absolute;
     top: 0;
@@ -38,11 +33,9 @@ header {
     letter-spacing: 3px;
     background: linear-gradient(#10101bcc,transparent);
 }
-
 #hud {
     margin-left: auto;
 }
-
 button {
     font: inherit;
     color: inherit;
@@ -52,12 +45,10 @@ button {
     border-radius: 5px;
     padding: 12px 20px;
 }
-
 button:hover {
     background: #e5c78c;
     color: #282338;
 }
-
 #overlay {
     position: absolute;
     inset: 0;
@@ -69,16 +60,13 @@ button:hover {
     pointer-events: none;
     background: linear-gradient(90deg,#101124d9,transparent 85%);
 }
-
 #overlay:empty {
     display: none;
 }
-
 #overlay>* {
     pointer-events: auto;
     animation: enter .7s both;
 }
-
 h1 {
     font-size: clamp(36px,6vw,92px);
     line-height: .94;
@@ -86,27 +74,22 @@ h1 {
     margin: 16px 0;
     text-shadow: 0 0 24px #ffe7b455;
 }
-
 h2 {
     font-size: clamp(24px,4vw,52px);
     margin: 12px 0;
 }
-
 p {
     max-width: 460px;
     line-height: 1.9;
 }
-
 small {
     letter-spacing: 2px;
 }
-
 nav {
     display: flex;
     gap: 12px;
     flex-wrap: wrap;
 }
-
 aside {
     position: absolute;
     bottom: 50px;
@@ -114,18 +97,15 @@ aside {
     width: 150px;
     pointer-events: none;
 }
-
 video {
     width: 100%;
     border-radius: 10px;
     transform: scaleX(-1);
     background: #191a2b;
 }
-
 aside small {
     font-size: 10px;
 }
-
 footer {
     position: absolute;
     bottom: 0;
@@ -135,7 +115,6 @@ footer {
     background: #111324b0;
     font-size: 13px;
 }
-
 @keyframes enter {
     from {
         opacity: 0;
@@ -146,7 +125,6 @@ footer {
         transform: translateY(0);
     }
 }
-
 #cameraPanel {
     z-index: 20;
     width: clamp(160px,20vw,260px);
@@ -156,32 +134,27 @@ footer {
     border: 1px solid #e5c78c88;
     border-radius: 12px;
 }
-
 #cameraPanel video {
     display: block;
     aspect-ratio: 4/3;
     object-fit: contain;
 }
-
 #cameraPanel small {
     display: block;
     letter-spacing: 0;
     overflow-wrap: anywhere;
     margin: 6px 0;
 }
-
 #retryCamera {
     width: 100%;
     padding: 7px;
     font-size: 12px;
 }
-
 .cameraView {
     position: relative;
     width: 100%;
     aspect-ratio: 4/3;
 }
-
 .cameraView #cam,.cameraView #cameraBones {
     position: absolute;
     inset: 0;
@@ -190,50 +163,40 @@ footer {
     object-fit: contain;
     transform: scaleX(-1);
 }
-
 .cameraView #cameraBones {
     pointer-events: none;
 }
-
 #world {
     background: #15172a url("https://res.cloudinary.com/sfogid4w/image/upload/bg.webp") center/cover no-repeat;
 }
-
 .cameraView #cameraBones {
     background: transparent;
 }
-
 header {
     z-index: 21;
 }
-
 #world {
     display: block;
     object-fit: fill;
 }
-
 #overlay {
     background: rgba(10,12,20,.58);
 }
-
 header {
     background: rgba(16,16,27,.65);
 }
-
 html,body,#stage {
     margin: 0;
     width: 100%;
     height: 100%;
     overflow: hidden;
 }
-
 #stage {
     position: fixed;
     inset: 0;
     max-width: none;
     max-height: none;
 }
-
 #world {
     position: absolute;
     inset: 0;
@@ -241,7 +204,6 @@ html,body,#stage {
     height: 100%;
     object-fit: fill;
 }
-
 #overlay {
     position: absolute;
     inset: 0;
@@ -254,11 +216,9 @@ html,body,#stage {
     background: none;
     max-width: none;
 }
-
 #overlay button {
     pointer-events: auto;
 }
-
 .hotspot {
     position: absolute;
     background: transparent !important;
@@ -266,24 +226,19 @@ html,body,#stage {
     box-shadow: none !important;
     padding: 0 !important;
 }
-
 .hotspot:hover {
     background: #fff2 !important;
 }
-
 header {
     z-index: 12;
     pointer-events: none;
 }
-
 header>span:first-child {
     display: none;
 }
-
 header button {
     pointer-events: auto;
 }
-
 #cameraPanel {
     z-index: 20;
     position: absolute;
@@ -295,7 +250,6 @@ header button {
     padding: 7px;
     border-radius: 12px;
 }
-
 .cameraView {
     position: relative;
     width: 100%;
@@ -304,7 +258,6 @@ header button {
     border-radius: 8px;
     overflow: hidden;
 }
-
 .cameraView video,.cameraView canvas {
     position: absolute;
     inset: 0;
@@ -313,24 +266,20 @@ header button {
     object-fit: fill;
     transform: scaleX(-1);
 }
-
 #tracking {
     display: block;
     font-size: 10px;
 }
-
 #retryCamera {
     font-size: 11px;
     color: #405c43;
 }
-
 #hint {
     z-index: 10;
     color: #405c43;
     background: #ffffedb0;
     pointer-events: none;
 }
-
 .shade {
     position: absolute;
     inset: 0;
@@ -339,7 +288,6 @@ header button {
     place-items: center;
     pointer-events: auto;
 }
-
 .dialog,.album,.lottery {
     background: #ffffed;
     color: #405c43;
@@ -348,7 +296,6 @@ header button {
     box-shadow: 0 8px 30px #0002;
     pointer-events: auto;
 }
-
 .dialog {
     position: absolute;
     bottom: 12%;
@@ -356,12 +303,10 @@ header button {
     width: 50%;
     font-size: 22px;
 }
-
 .dialog.center {
     position: static;
     text-align: center;
 }
-
 .dialog button,.album button,.lottery button {
     background: #405c43;
     color: #ffffed;
@@ -370,7 +315,6 @@ header button {
     padding: 10px 18px;
     margin: 5px;
 }
-
 .pass {
     background: none !important;
     border: 0 !important;
@@ -378,24 +322,20 @@ header button {
     font-size: clamp(40px,8vw,110px);
     text-shadow: 0 0 12px #ffcf77;
 }
-
 .pass small {
     display: block;
     font-size: 18px;
 }
-
 .album {
     width: min(700px,75vw);
     max-height: 80vh;
     overflow: auto;
 }
-
 .cardgrid {
     display: grid;
     grid-template-columns: repeat(5,1fr);
     gap: 8px;
 }
-
 .cardgrid div {
     aspect-ratio: 1;
     background: #e7e9d5;
@@ -404,25 +344,21 @@ header button {
     border-radius: 8px;
     overflow: hidden;
 }
-
 .cardgrid img {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
-
 .lottery {
     text-align: center;
     width: min(620px,75vw);
 }
-
 #wheel {
     position: relative;
     height: 330px;
     display: grid;
     place-items: center;
 }
-
 .wheelcard {
     position: absolute;
     width: 85px;
@@ -436,28 +372,23 @@ header button {
     font-size: 32px;
     transform: rotate(var(--a)) translateY(-105px);
 }
-
 .spin {
     animation: spin 3s cubic-bezier(.15,.7,.2,1) forwards;
 }
-
 @keyframes spin {
     to {
         transform: rotate(1800deg);
     }
 }
-
 .winner {
     animation: reveal .65s ease-out;
 }
-
 .winner img {
     width: 210px;
     height: 210px;
     object-fit: cover;
     border-radius: 18px;
 }
-
 @keyframes reveal {
     from {
         transform: rotateY(90deg) scale(.6);
@@ -466,16 +397,13 @@ header button {
         transform: rotateY(0) scale(1);
     }
 }
-
 /* Full-bleed game: no top navigation strip. */
-
 html,body {
     width: 100%;
     height: 100%;
     margin: 0;
     overflow: hidden;
 }
-
 #stage {
     position: fixed;
     inset: 0;
@@ -483,7 +411,6 @@ html,body {
     height: 100%;
     overflow: hidden;
 }
-
 #world {
     position: absolute;
     inset: 0;
@@ -492,33 +419,27 @@ html,body {
     height: 100%;
     object-fit: fill;
 }
-
 header {
     display: none !important;
 }
-
 #overlay,.shade {
     inset: 0;
     width: 100%;
     height: 100%;
 }
-
 #cameraPanel {
     right: 12px;
     bottom: 12px;
 }
-
 #hint:empty {
     display: none;
 }
-
 .levelwash {
     position: absolute;
     inset: 0;
     background: #fff9e44d;
     pointer-events: none;
 }
-
 .levelgrid {
     position: absolute;
     left: 21.65%;
@@ -532,7 +453,6 @@ header {
     pointer-events: auto;
     animation: none !important;
 }
-
 .leveltile,.levelback {
     background: #ffffef;
     color: #405c43;
@@ -545,12 +465,10 @@ header {
     padding: 0;
     animation: none !important;
 }
-
 .leveltile:disabled {
     cursor: default;
     opacity: .72;
 }
-
 .levelback {
     position: absolute;
     left: 3.6%;
@@ -560,48 +478,40 @@ header {
     font-family: Arial;
     font-size: 3vw;
 }
-
 .leveltile:hover:not(:disabled),.levelback:hover {
     background: #fff5cc;
     color: #405c43;
 }
-
 .skinGrid {
     display: grid;
     grid-template-columns: repeat(4,1fr);
     gap: 12px;
     text-align: center;
 }
-
 .skinPreview {
     position: relative;
     aspect-ratio: 1;
     background: #e9edd9;
     border-radius: 16px;
 }
-
 .skinPreview img {
     width: 100%;
     height: 100%;
     object-fit: contain;
 }
-
 .skinPreview span {
     position: absolute;
     left: 40%;
     top: 48%;
     font-size: 28px;
 }
-
 .skinGrid button:disabled {
     opacity: .45;
 }
-
 .dwelling {
     outline: 3px solid #ffd78c !important;
     outline-offset: 3px;
 }
-
 #fingerCursor {
     position: fixed;
     z-index: 9999;
@@ -615,7 +525,6 @@ header {
     background: conic-gradient(#f6c46b var(--progress,0deg),#fff8 0);
     box-shadow: 0 0 0 2px #fff8;
 }
-
 #fingerCursor span {
     display: grid;
     place-items: center;
@@ -626,18 +535,15 @@ header {
     border-radius: 50%;
     font: 16px Arial;
 }
-
 .hotspot {
     animation: none !important;
 }
-
 .packshade {
     background: #0008;
     position: absolute;
     inset: 0;
     overflow: hidden;
 }
-
 .packbody {
     position: absolute;
     left: 50%;
@@ -647,7 +553,6 @@ header {
     transform: translate(-50%,-50%);
     filter: drop-shadow(0 12px 15px #0003);
 }
-
 .packbody img {
     position: absolute;
     inset: 0;
@@ -655,41 +560,33 @@ header {
     height: 100%;
     object-fit: fill;
 }
-
 .packbottom {
     clip-path: inset(12% 0 0);
 }
-
 .packtop {
     clip-path: inset(0 0 88%);
 }
-
 .tearline {
     position: absolute;
     top: 12%;
     width: 100%;
     border-top: 2px dashed #fff9;
 }
-
 .torn .packtop {
     animation: tearTop .8s ease-in forwards;
 }
-
 .torn .packbottom {
     animation: tearBottom .95s ease-in forwards;
 }
-
 .torn .tearline {
     display: none;
 }
-
 @keyframes tearTop {
     to {
         transform: translate(100%,-120%) rotate(28deg);
         opacity: 0;
     }
 }
-
 @keyframes tearBottom {
     40% {
         transform: scale(1.06);
@@ -699,7 +596,6 @@ header {
         opacity: 0;
     }
 }
-
 .packhelp,.packactions {
     position: absolute;
     bottom: 7%;
@@ -707,7 +603,6 @@ header {
     transform: translateX(-50%);
     white-space: nowrap;
 }
-
 .packhelp,.packactions button {
     background: #ffffed;
     color: #405c43;
@@ -715,7 +610,6 @@ header {
     padding: 12px 20px;
     border-radius: 14px;
 }
-
 .packcards {
     display: flex;
     width: 85%;
@@ -723,14 +617,12 @@ header {
     justify-content: center;
     perspective: 1000px;
 }
-
 .rewardcard {
     width: 18%;
     aspect-ratio: .75;
     animation: flyCard .85s cubic-bezier(.2,.8,.2,1) both;
     animation-delay: calc(var(--i)*.12s);
 }
-
 @keyframes flyCard {
     from {
         opacity: 0;
@@ -741,13 +633,11 @@ header {
         transform: none;
     }
 }
-
 .fullcard {
     width: 100%;
     height: 100%;
     object-fit: contain;
 }
-
 .dishcard {
     width: 100%;
     height: 100%;
@@ -760,14 +650,12 @@ header {
     box-shadow: 0 5px 8px #0004;
     font-family: 'Oleo Script Swash Caps',Georgia,serif;
 }
-
 .dishcard>img {
     width: 100%;
     height: 65%;
     object-fit: cover;
     border-radius: 8%;
 }
-
 .cardtitle {
     font-size: clamp(9px,1.5vw,24px);
     flex: 1;
@@ -775,11 +663,9 @@ header {
     align-items: center;
     justify-content: space-between;
 }
-
 .cardtitle strong {
     font-size: 2em;
 }
-
 .cardfoot {
     border-top: 1px solid #405c43;
     padding-top: 8%;
@@ -787,26 +673,21 @@ header {
     display: flex;
     justify-content: space-between;
 }
-
 .cardgrid>div {
     aspect-ratio: .75;
 }
-
 .cardgrid .dishcard {
     display: flex;
     aspect-ratio: auto;
 }
-
 .cardgrid .dishcard>img {
     height: 65%;
 }
-
 .confetti {
     position: absolute;
     inset: 0;
     pointer-events: none;
 }
-
 .confetti i {
     position: absolute;
     left: var(--x);
@@ -816,7 +697,6 @@ header {
     background: hsl(var(--h),75%,70%);
     animation: confettiFall 2s var(--d) both;
 }
-
 @keyframes confettiFall {
     from {
         transform: translateY(-20vh) rotate(0);
@@ -827,17 +707,13 @@ header {
         opacity: 0;
     }
 }
-
 /* Reference sequence: seal peels, rainbow fans out, cards burst and settle. */
-
 .packbody {
     overflow: visible;
 }
-
 .tearline {
     display: none;
 }
-
 .rainbowBurst {
     position: absolute;
     left: 50%;
@@ -848,7 +724,6 @@ header {
     pointer-events: none;
     z-index: -1;
 }
-
 .rainbowBurst i {
     position: absolute;
     bottom: 0;
@@ -860,15 +735,12 @@ header {
     clip-path: polygon(0 0,100% 0,70% 100%,30% 100%);
     transform: rotate(var(--a)) scaleY(0);
 }
-
 .torn .rainbowBurst {
     opacity: 1;
 }
-
 .torn .rainbowBurst i {
     animation: rainbowFan 1.05s ease-out both;
 }
-
 @keyframes rainbowFan {
     0% {
         transform: rotate(-42deg) scaleY(0);
@@ -884,15 +756,12 @@ header {
         opacity: .9;
     }
 }
-
 .torn .packtop {
     animation: sealPeel 1s ease-in-out both;
 }
-
 .torn .packbottom {
     animation: bagBurst 1.05s ease-in-out both;
 }
-
 @keyframes sealPeel {
     0% {
         transform: none;
@@ -908,7 +777,6 @@ header {
         opacity: 0;
     }
 }
-
 @keyframes bagBurst {
     0%,65% {
         transform: none;
@@ -923,38 +791,30 @@ header {
         opacity: 0;
     }
 }
-
 .rewardcard {
     animation: referenceCards .85s cubic-bezier(.18,.8,.25,1) both;
     animation-delay: 0s;
     transform-origin: center;
 }
-
 .packcards {
     gap: 1%;
     width: 79%;
 }
-
 .rewardcard:nth-child(1) {
     --tilt: -5deg;
 }
-
 .rewardcard:nth-child(2) {
     --tilt: -2deg;
 }
-
 .rewardcard:nth-child(3) {
     --tilt: 0deg;
 }
-
 .rewardcard:nth-child(4) {
     --tilt: 2deg;
 }
-
 .rewardcard:nth-child(5) {
     --tilt: 5deg;
 }
-
 @keyframes referenceCards {
     0% {
         opacity: 0;
@@ -969,11 +829,9 @@ header {
         transform: rotate(var(--tilt));
     }
 }
-
 .packactions {
     animation: actionsIn .3s .85s both;
 }
-
 @keyframes actionsIn {
     from {
         opacity: 0;
@@ -983,15 +841,12 @@ header {
         opacity: 1;
     }
 }
-
 /* Video-matched opening timeline: 0.5s anticipation, 1s ribbons, 0.2s burst. */
-
 .packbody {
     isolation: isolate;
     width: min(26vw,42vh);
     filter: none;
 }
-
 .packbody:after {
     content: '';
     position: absolute;
@@ -1004,17 +859,14 @@ header {
     border-radius: 50%;
     z-index: -1;
 }
-
 .packbody:not(.torn) {
     animation: packHover 2s ease-in-out infinite;
 }
-
 @keyframes packHover {
     50% {
         transform: translate(-50%,-52%);
     }
 }
-
 .ribbonFan {
     position: absolute;
     width: 100vw;
@@ -1026,17 +878,14 @@ header {
     pointer-events: none;
     z-index: -1;
 }
-
 .ribbon {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
     opacity: 0;
 }
-
 .torn .ribbon {
     animation: ribbonDraw .65s calc(.48s + var(--delay)) ease-out forwards;
 }
-
 @keyframes ribbonDraw {
     0% {
         opacity: 1;
@@ -1047,15 +896,12 @@ header {
         stroke-dashoffset: 0;
     }
 }
-
 .torn .packtop {
     animation: videoSeal 1.7s linear both;
 }
-
 .torn .packbottom {
     animation: videoBag 1.7s linear both;
 }
-
 @keyframes videoSeal {
     0%,27% {
         transform: none;
@@ -1072,7 +918,6 @@ header {
         opacity: 0;
     }
 }
-
 @keyframes videoBag {
     0%,85% {
         transform: none;
@@ -1087,17 +932,14 @@ header {
         opacity: 0;
     }
 }
-
 .packcards {
     width: 82%;
     gap: 1.2%;
 }
-
 .rewardcard {
     animation: videoCards .62s cubic-bezier(.15,.7,.25,1) both;
     filter: drop-shadow(0 8px 6px #0004);
 }
-
 @keyframes videoCards {
     0% {
         opacity: 0;
@@ -1112,11 +954,9 @@ header {
         transform: rotate(var(--tilt));
     }
 }
-
 .packactions {
     animation: actionsIn .3s .62s both;
 }
-
 #floatingPause {
     width: clamp(52px,5.5vw,90px);
     height: clamp(52px,9.4vh,90px);
@@ -1127,74 +967,58 @@ header {
     box-shadow: 0 4px 5px #0003;
     color: #343b34 !important;
 }
-
 #floatingPause.checkPause {
     left: auto !important;
     right: 2vw !important;
     top: 3.4vh !important;
 }
-
 .skinAlbum {
     width: min(900px,85vw);
 }
-
 .skinAlbum .skinGrid {
     grid-template-columns: repeat(4,minmax(0,1fr));
     gap: 10px;
 }
-
 .skinAlbum .skinPreview {
     background: transparent;
     aspect-ratio: 1.25;
 }
-
 .skinAlbum .skinGrid b {
     display: block;
     font-size: 14px;
 }
-
 .skinAlbum .skinGrid button {
     font-size: 13px;
     padding: 7px 10px;
 }
-
 .skinAlbum h2,.skinAlbum p {
     margin: 6px 0;
 }
-
 /* Original card artwork */
-
 .cardgrid>div {
     aspect-ratio: 965/1291;
 }
-
 .cardgrid img,.winner img,.wheelcard img,.rewardcard img {
     object-fit: contain;
     border-radius: 0;
 }
-
 .winner img {
     width: 210px;
     height: auto;
     max-height: 290px;
 }
-
 .wheelcard {
     background: none;
     border: 0;
 }
-
 .wheelcard img {
     width: 100%;
     height: 100%;
 }
-
 .rewardcard {
     aspect-ratio: 965/1291;
 }
-
 /* Independent controls in the clear top-center HUD gap. */
-
 #gameControls {
     position: absolute;
     z-index: 25;
@@ -1205,11 +1029,9 @@ header {
     gap: clamp(6px,1vw,16px);
     align-items: center;
 }
-
 #gameControls[hidden] {
     display: none !important;
 }
-
 #gameControls #floatingPause,#gameControls #gameHome {
     position: static !important;
     inset: auto !important;
@@ -1225,69 +1047,56 @@ header {
     box-shadow: 0 4px 5px #0003;
     font-size: clamp(18px,2.4vw,38px);
 }
-
 #gameControls #floatingPause[style*="display: none"] {
     display: none !important;
 }
-
 #gameHome svg {
     width: 48%;
     height: 48%;
 }
-
 .leveltile:disabled {
     opacity: .48;
     filter: grayscale(.8);
     cursor: not-allowed;
 }
-
 .leveltile:disabled:after {
     content: '🔒';
     display: block;
     font-size: clamp(9px,1vw,16px);
 }
-
 /* Start choice: retain the existing cream and forest-green UI. */
-
 .dialog.runChoice {
     width: min(420px,80%);
     box-sizing: border-box;
     padding: 28px;
 }
-
 .runChoice h2 {
     font-size: clamp(20px,3vw,32px);
     margin: 0 0 12px;
 }
-
 .runChoice button {
     display: block;
     width: 85%;
     margin: 12px auto;
 }
-
 .runChoice #restartRun {
     background: #ffffed;
     color: #405c43;
     border: 1px solid #405c43;
 }
-
 .runChoice #cancelRun {
     background: transparent;
     color: #405c43;
     font-size: 16px;
 }
-
 .levelback {
     display: grid;
     place-items: center;
 }
-
 .levelback svg {
     display: block;
     pointer-events: none;
 }
-
 /* Reward card depth interaction: independent of the opening animation. */
 .packcards .rewardcard {
     position: relative;
@@ -1296,7 +1105,6 @@ header {
     perspective: 900px;
     touch-action: manipulation;
 }
-
 .packcards .rewardcard .fullcard {
     display: block;
     transform: translate3d(0, 0, 0) scale(1);
@@ -1306,21 +1114,17 @@ header {
     user-select: none;
     -webkit-user-drag: none;
 }
-
 .packcards .rewardcard.is-forward {
     z-index: 3;
 }
-
 .packcards .rewardcard.is-forward .fullcard {
     transform: translate3d(0, -4%, 70px) scale(1.32);
     filter: drop-shadow(0 18px 15px #0006);
 }
-
 .packcards .rewardcard:focus-visible {
     outline: 2px solid #ffffed;
     outline-offset: 5px;
 }
-
 @media (prefers-reduced-motion: reduce) {
     .packcards .rewardcard .fullcard {
         transition-duration: 0ms;

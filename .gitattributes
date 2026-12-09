@@ -1,0 +1,11 @@
+*.html linguist-language=HTML
+*.css linguist-language=CSS
+*.js linguist-language=JavaScript
+
+*.html linguist-detectable=true
+*.css linguist-detectable=true
+*.js linguist-detectable=true
+
+*.html linguist-generated=false linguist-vendored=false
+*.css linguist-generated=false linguist-vendored=false
+*.js linguist-generated=false linguist-vendored=false

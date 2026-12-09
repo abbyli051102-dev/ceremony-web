@@ -25,21 +25,77 @@ function tone(n, d = .3, v = .035) {
     o.start();
     o.stop(t + d + .02);
 }
+// Original, gentle instrumental loops for the three additional game types.
+const stageMusic = {
+    forest: { bpm: 88, wave: 'sine', melody: [72, 76, 79, 76, 74, 77, 81, 77, 71, 74, 79, 74, 72, 76, 79, 84], bass: [48, 50, 55, 48] },
+    sort: { bpm: 108, wave: 'triangle', melody: [76, 79, 81, 79, 74, 77, 79, 77, 72, 76, 79, 76, 74, 79, 77, 74], bass: [48, 50, 48, 55] },
+    checking: { bpm: 116, wave: 'sine', melody: [79, 76, 79, 84, 81, 77, 74, 77, 76, 72, 76, 79, 74, 77, 79, 74], bass: [48, 50, 48, 55] }
+};
+let musicBus, musicScene = '', musicStep = 0, nextMusicNote = 0;
+function playMusicNote(note, start, duration, volume, wave) {
+    const oscillator = audio.createOscillator();
+    const envelope = audio.createGain();
+    oscillator.type = wave;
+    oscillator.frequency.value = 440 * 2 ** ((note - 69) / 12);
+    envelope.gain.setValueAtTime(0.0001, start);
+    envelope.gain.exponentialRampToValueAtTime(volume, start + 0.025);
+    envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    oscillator.connect(envelope).connect(musicBus);
+    oscillator.start(start);
+    oscillator.stop(start + duration + 0.02);
+}
 function syncMusic() {
-    if (!bgm)
-        return;
+    if (!bgm || !audio) return;
+    const scene = stageMusic[mode] ? mode : 'original';
+    const changed = scene !== musicScene;
+    if (changed) {
+        musicScene = scene;
+        musicStep = 0;
+        nextMusicNote = audio.currentTime + 0.06;
+    }
     bgm.muted = muted;
-    if (!muted)
-        bgm.play().catch(() => { });
+    if (scene === 'original' && !muted) {
+        if (bgm.paused) bgm.play().catch(() => {});
+    } else if (!bgm.paused) {
+        bgm.pause();
+    }
+    if (musicBus) {
+        musicBus.gain.setTargetAtTime(!muted && scene !== 'original' ? 0.65 : 0, audio.currentTime, 0.04);
+    }
+}
+function scheduleStageMusic() {
+    if (!audio || !musicBus || audio.state !== 'running') return;
+    syncMusic();
+    const track = stageMusic[musicScene];
+    if (!track || muted) {
+        nextMusicNote = audio.currentTime + 0.06;
+        return;
+    }
+    const stepTime = 30 / track.bpm;
+    if (nextMusicNote < audio.currentTime) nextMusicNote = audio.currentTime + 0.03;
+    while (nextMusicNote < audio.currentTime + 0.12) {
+        const i = musicStep % track.melody.length;
+        playMusicNote(track.melody[i], nextMusicNote, stepTime * 1.45, 0.075, track.wave);
+        if (i % 4 === 0) {
+            playMusicNote(track.bass[Math.floor(i / 4)], nextMusicNote, stepTime * 3.5, 0.045, 'sine');
+        }
+        musicStep++;
+        nextMusicNote += stepTime;
+    }
 }
 function music() {
-    if (!audio)
+    if (!audio) {
         audio = new AudioContext();
-    audio.resume().catch(() => { });
+        musicBus = audio.createGain();
+        musicBus.gain.value = 0;
+        musicBus.connect(audio.destination);
+        setInterval(scheduleStageMusic, 50);
+    }
+    audio.resume().catch(() => {});
     if (!bgm) {
         bgm = new Audio('https://res.cloudinary.com/sfogid4w/video/upload/v1796795024/bgm_1.mp3');
         bgm.loop = true;
-        bgm.volume = .65;
+        bgm.volume = 0.65;
     }
     syncMusic();
 }
@@ -1043,7 +1099,7 @@ home = function () {
 };
 function settings() {
     mode = 'settings';
-    panel('<div class="shade"><div class="dialog center"><h2>游戏设置</h2><button id="enable">开启摄像头</button><button id="sound">音乐开 / 关</button><button id="back">返回首页</button><p>伸出食指，在按钮上停留5秒即可选择。</p></div></div>', [['enable', () => {
+    panel('<div class="shade"><div class="dialog center"><h2>游戏设置</h2><button id="enable">开启摄像头</button><button id="sound">音乐开 / 关</button><button id="back">返回首页</button><p>伸出食指，在按钮上停留3秒即可选择。</p></div></div>', [['enable', () => {
                 music();
                 camera();
             }], ['sound', () => {
@@ -1163,9 +1219,9 @@ detect = function (t) {
             dwellLocked = false;
             b.classList.add('dwelling');
         }
-        let progress = Math.min(1, (t - dwellStart) / 5000);
+        let progress = Math.min(1, (t - dwellStart) / 3000);
         cursor.style.setProperty('--progress', progress * 360 + 'deg');
-        cursor.firstChild.textContent = Math.ceil((1 - progress) * 5) || '✓';
+        cursor.firstChild.textContent = Math.ceil((1 - progress) * 3) || '✓';
         if (progress === 1 && !dwellLocked) {
             dwellLocked = true;
             b.click();

@@ -246,7 +246,7 @@ function smoothSortLandmarks(p, label, t) {
         if (!prev || t - prev.t > 320) return { ...point };
         const old = prev.points[i];
         const distance = Math.hypot((point.x - old.x) * W, (point.y - old.y) * H);
-        const alpha = distance < 2.5 ? 0 : distance < 12 ? .25 : distance < 30 ? .55 : .85;
+        const alpha = distance < 4 ? 0 : distance < 18 ? .18 : distance < 45 ? .4 : .75;
         return { ...point, x: old.x + (point.x - old.x) * alpha, y: old.y + (point.y - old.y) * alpha };
     });
     sortVisualTracks.set(label, { points, t });
@@ -296,54 +296,69 @@ function classifySort(f) {
     }
     return false;
 }
+// Match hands by position continuity, not by the detector's array order.
+function stableSortFrames(r, t) {
+    const raw = r.landmarks.map((p, i) => ({ p, world: r.worldLandmarks?.[i] || p,
+        label: (r.handedness || r.handednesses)?.[i]?.[0]?.categoryName }));
+    const options = raw.length === 2 ? [['Left','Right'], ['Right','Left']] : [['Left'], ['Right']];
+    const cost = ids => ids.reduce((sum, id, i) => {
+        const old = sortVisualTracks.get(id), p = raw[i].p[9];
+        return sum + (old && t-old.t < 450 ? Math.hypot(p.x-old.points[9].x,p.y-old.points[9].y) : (raw[i].label === id ? 0 : .5));
+    }, 0);
+    const ids = options.sort((a,b)=>cost(a)-cost(b))[0];
+    return raw.map((h,i)=>({label:ids[i], p:smoothSortLandmarks(h.p,ids[i],t), kind:classifyHand(h.world),
+        angles:[[5,6,8],[9,10,12],[13,14,16],[17,18,20]].map(([a,b,c])=>fingerAngle(h.world[a],h.world[b],h.world[c]))}));
+}
+function sortContact(f, p) {
+    const ratio = imgs[f.img]?.naturalWidth / imgs[f.img]?.naturalHeight || 1;
+    let w = f.size * (ratio > 1 ? 1.22 : 1.05), h = w / ratio;
+    if (h > f.size * 1.45) { h = f.size * 1.45; w = h * ratio; }
+    return [5,8,9,12,13,16,17,20].some(i => {
+        const dx=(1-p[i].x)*W-f.x, dy=p[i].y*H-f.y;
+        const c=Math.cos(f.rotation), sn=Math.sin(f.rotation);
+        return Math.abs(dx*c+dy*sn)<=w/2 && Math.abs(-dx*sn+dy*c)<=h/2;
+    });
+}
 function trackSort(t) {
     const seen = new Set();
     for (const h of handFrames) {
-        if (mode !== 'sort')
-            break;
-        const id = h.label;
-        let x = (1 - h.p[9].x) * W, y = h.p[9].y * H;
+        if (mode !== 'sort') break;
+        const id=h.label, x=(1-h.p[9].x)*W, y=h.p[9].y*H;
         seen.add(id);
-        let q = sortTracks.get(id) || { x, y, t, closed: false, vx: 0, vy: 0 };
-        let dt = Math.max(.016, (t - q.t) / 1000);
-        const distance = Math.hypot(x - q.x, y - q.y);
-        const alpha = distance < 4 ? 0 : distance < 18 ? .32 : .85;
-        x = q.x + (x - q.x) * alpha;
-        y = q.y + (y - q.y) * alpha;
-        q.vx = q.vx * .35 + clamp((x - q.x) / dt, -950, 950) * .65;
-        q.vy = q.vy * .35 + clamp((y - q.y) / dt, -950, 950) * .65;
-        // Release on an open hand or an outward throw; re-arm after opening.
-        const angles = h.angles;
-        const open = h.kind === 'open' || angles.filter(a => a > 150).length >= 3;
-        const closed = open ? false : angles.filter(a => a < 150).length >= 3 ? true : q.closed;
+        const q=sortTracks.get(id)||{x,y,t,armed:false,closed:false,vx:0,vy:0,openFrames:0};
+        const dt=Math.max(.016,(t-q.t)/1000);
+        q.vx=.65*q.vx+.35*clamp((x-q.x)/dt,-1400,1400);
+        q.vy=.65*q.vy+.35*clamp((y-q.y)/dt,-1400,1400);
+        const open=h.angles.filter(a=>a>150).length>=3;
+        const closed=h.angles.filter(a=>a<120).length>=3;
+        let f=food.find(f=>f.owner===id);
         if (open) {
-            moveSort(id, x, y);
-            release(id, q.vx, q.vy);
-            q.throwLocked = false;
-        } else if (closed && !q.throwLocked) {
-            grab(id, x, y);
-            moveSort(id, x, y);
-            const left = x <= W * .12 || (x < W * .32 && q.vx < -650);
-            const right = x >= W * .88 || (x > W * .68 && q.vx > 650);
-            if ((left || right) && food.some(f => f.owner === id)) {
-                const outward = left ? -1 : 1;
-                release(id, outward * Math.max(450, Math.abs(q.vx)), q.vy);
-                q.throwLocked = true;
+            if(f) release(id,q.vx,q.vy);
+            q.openFrames++;
+            if(q.openFrames>=2){q.armed=true;q.closed=false;}
+        } else {
+            q.openFrames=0;
+            if(closed && q.armed && !q.closed){
+                q.armed=false; q.closed=true;
+                if(!f){
+                    f=food.filter(f=>!f.owner && sortContact(f,h.p)).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];
+                    if(f){f.owner=id;f.touched=true;f.thrown=false;q.ox=f.x-x;q.oy=f.y-y;}
+                }
+            }
+            if(f){
+                moveSort(id,x+q.ox,y+q.oy);
+                const left=x<W*.12||(x<W*.32&&q.vx< -700);
+                const right=x>W*.88||(x>W*.68&&q.vx>700);
+                if(left||right){release(id,(left?-1:1)*Math.max(500,Math.abs(q.vx)),q.vy);q.armed=false;}
             }
         }
-        Object.assign(q, { x, y, t, closed });
-        sortTracks.set(id, q);
+        Object.assign(q,{x,y,t});sortTracks.set(id,q);
     }
-    for (const [id, q] of sortTracks)
-        if (!seen.has(id) && t - q.t > 320) {
-            let f = food.find(f => f.owner === id);
-            if (f) {
-                f.owner = null;
-                f.vx = 0;
-                f.vy = 58;
-            }
-            sortTracks.delete(id);
-        }
+    for(const [id,q] of sortTracks) if(!seen.has(id)&&t-q.t>320){
+        const f=food.find(f=>f.owner===id);
+        if(f){f.owner=null;f.vx=0;f.vy=58;}
+        sortTracks.delete(id);
+    }
 }
 function updateSort(dt) {
     sortElapsed += dt;
@@ -534,7 +549,8 @@ function detect(t) {
             if (cv.height !== video.videoHeight) cv.height = video.videoHeight;
             const cx = cv.getContext('2d');
             cx.clearRect(0, 0, cv.width, cv.height);
-            const visualLandmarks = r.landmarks.map((p, i) => mode === 'sort' ? smoothSortLandmarks(p, (r.handedness || r.handednesses)?.[i]?.[0]?.categoryName || String(i), t) : p);
+            const stableFramesForSort = mode === 'sort' ? stableSortFrames(r,t) : null;
+            const visualLandmarks = stableFramesForSort ? stableFramesForSort.map(h=>h.p) : r.landmarks;
             for (const [i, p] of visualLandmarks.entries()) {
                 const label = (r.handedness || r.handednesses)?.[i]?.[0]?.categoryName || String(i);
                 cx.strokeStyle = '#00ff00';
@@ -555,7 +571,7 @@ function detect(t) {
                     cx.fill();
                 }
             }
-            handFrames = r.landmarks.map((p, i) => ({ p: visualLandmarks[i], label: (r.handedness || r.handednesses)?.[i]?.[0]?.categoryName || String(i), kind: classifyHand(r.worldLandmarks?.[i] || p), angles: [[5,6,8],[9,10,12],[13,14,16],[17,18,20]].map(([a,b,c]) => { const q = r.worldLandmarks?.[i] || p; return fingerAngle(q[a],q[b],q[c]); }) }));
+            handFrames = stableFramesForSort || r.landmarks.map((p, i) => ({ p: visualLandmarks[i], label: (r.handedness || r.handednesses)?.[i]?.[0]?.categoryName || String(i), kind: classifyHand(r.worldLandmarks?.[i] || p), angles: [[5,6,8],[9,10,12],[13,14,16],[17,18,20]].map(([a,b,c]) => { const q = r.worldLandmarks?.[i] || p; return fingerAngle(q[a],q[b],q[c]); }) }));
             if (mode === 'sort') {
                 trackSort(t);
                 $('tracking').textContent = `MediaPipe · ${handFrames.length} 手`;

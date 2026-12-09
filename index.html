@@ -1,49 +1,124 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width,initial-scale=1">
-        <title>SECOND CHANCE BITES</title>
-        <link rel="stylesheet" href="style.css">
-    </head>
-    <body>
-        <main id="stage">
-            <canvas id="world" width="1200" height="720"></canvas>
-            <header>
-                <span>SECOND CHANCE / BITES</span>
-                <span id="hud"></span>
-                <button id="music">♫</button>
-                <button id="pause">Ⅱ</button>
-            </header>
-            <section id="overlay">
-                <small> A FOOD RESCUE ADVENTURE / 01</small>
-                <h1>
-                    SECOND<br>CHANCE<br>BITES.
-                </h1>
-                <p>食物拯救计划 · 小番茄逃生记</p>
-                <p id="bootStatus">正在初始化游戏…</p>
-                <button id="start" disabled>START →</button>
-            </section>
-            <aside id="cameraPanel">
-                <div class="cameraView">
-                    <video id="cam" autoplay muted playsinline></video>
-                    <canvas id="cameraBones"></canvas>
-                </div>
-                <small id="tracking">摄像头未开启</small>
-                <button id="retryCamera">开启 / 重连摄像头</button>
-            </aside>
-            <footer id="hint"></footer>
-            <button id="floatingPause" aria-label="Pause" style="position:absolute;top:12px;left:12px;z-index:11;background:#ffffed;color:#405c43;border:0;border-radius:14px;padding:10px 15px;display:none" onclick="document.getElementById('pause').click()">II</button>
-        </main>
-        <script>
-            window.addEventListener('error', function(e) {
-                var t = document.getElementById('tracking');
-                t.textContent = '游戏错误：' + (e.message || '资源加载失败');
-                var b = document.getElementById('bootStatus');
-                if (b)
-                    b.textContent = t.textContent;
-            });
-        </script>
-        <script defer src="script.js" onerror="document.getElementById('bootStatus').textContent='script.js 加载失败，请检查文件位置'"></script>
-    </body>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>SECOND CHANCE BITES</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- 游戏主界面 -->
+    <main id="stage">
+
+        <!-- 游戏画布 -->
+        <canvas id="world" width="1200" height="720"></canvas>
+
+        <!-- 游戏状态与控制按钮 -->
+        <header>
+            <span>SECOND CHANCE / BITES</span>
+            <span id="hud"></span>
+
+            <button id="music">♫</button>
+            <button id="pause">Ⅱ</button>
+        </header>
+
+        <!-- 游戏初始化界面 -->
+        <section id="overlay">
+            <small>A FOOD RESCUE ADVENTURE / 01</small>
+
+            <h1>
+                SECOND<br>
+                CHANCE<br>
+                BITES.
+            </h1>
+
+            <p>食物拯救计划 · 小番茄逃生记</p>
+
+            <p id="bootStatus">正在初始化游戏…</p>
+
+            <button id="start" disabled>
+                START →
+            </button>
+        </section>
+
+        <!-- 摄像头及手势识别区域 -->
+        <aside id="cameraPanel">
+
+            <div class="cameraView">
+
+                <video
+                    id="cam"
+                    autoplay
+                    muted
+                    playsinline>
+                </video>
+
+                <canvas id="cameraBones"></canvas>
+
+            </div>
+
+            <small id="tracking">
+                摄像头未开启
+            </small>
+
+            <button id="retryCamera">
+                开启 / 重连摄像头
+            </button>
+
+        </aside>
+
+        <!-- 游戏操作提示 -->
+        <footer id="hint"></footer>
+
+        <!-- 独立暂停按钮 -->
+        <button
+            id="floatingPause"
+            aria-label="Pause"
+            style="
+                position: absolute;
+                top: 12px;
+                left: 12px;
+                z-index: 11;
+                background: #ffffed;
+                color: #405c43;
+                border: 0;
+                border-radius: 14px;
+                padding: 10px 15px;
+                display: none;
+            "
+            onclick="document.getElementById('pause').click()">
+            II
+        </button>
+
+    </main>
+
+    <!-- 游戏异常检测 -->
+    <script>
+        window.addEventListener('error', function (e) {
+
+            var t = document.getElementById('tracking');
+
+            t.textContent =
+                '游戏错误：' + (e.message || '资源加载失败');
+
+            var b = document.getElementById('bootStatus');
+
+            if (b) {
+                b.textContent = t.textContent;
+            }
+
+        });
+    </script>
+
+    <!-- 加载游戏交互代码 -->
+    <script
+        defer
+        src="script.js"
+        onerror="document.getElementById('bootStatus').textContent='script.js 加载失败，请检查文件位置'">
+    </script>
+</body>
 </html>

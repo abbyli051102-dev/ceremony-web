@@ -884,7 +884,7 @@ header {
     opacity: 0;
 }
 .torn .ribbon {
-    animation: ribbonDraw .65s calc(.48s + var(--delay)) ease-out forwards;
+    animation: ribbonDraw .32s calc(.12s + var(--delay)) ease-out forwards;
 }
 @keyframes ribbonDraw {
     0% {
@@ -897,10 +897,10 @@ header {
     }
 }
 .torn .packtop {
-    animation: videoSeal 1.7s linear both;
+    animation: videoSeal .7s linear both;
 }
 .torn .packbottom {
-    animation: videoBag 1.7s linear both;
+    animation: videoBag .7s linear both;
 }
 @keyframes videoSeal {
     0%,27% {
@@ -937,7 +937,7 @@ header {
     gap: 1.2%;
 }
 .rewardcard {
-    animation: videoCards .62s cubic-bezier(.15,.7,.25,1) both;
+    animation: videoCards .28s cubic-bezier(.15,.7,.25,1) both;
     filter: drop-shadow(0 8px 6px #0004);
 }
 @keyframes videoCards {
@@ -955,7 +955,7 @@ header {
     }
 }
 .packactions {
-    animation: actionsIn .3s .62s both;
+    animation: actionsIn .18s .28s both;
 }
 #floatingPause {
     width: clamp(52px,5.5vw,90px);
@@ -1109,8 +1109,8 @@ header {
     display: block;
     transform: translate3d(0, 0, 0) scale(1);
     transform-origin: center;
-    transition: transform 420ms cubic-bezier(.2, .75, .25, 1),
-                filter 420ms ease;
+    transition: transform 250ms cubic-bezier(.2, .75, .25, 1),
+                filter 250ms ease;
     user-select: none;
     -webkit-user-drag: none;
 }

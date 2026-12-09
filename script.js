@@ -1,4 +1,30 @@
 const cardURL = n => Number(n) === 18 ? "https://res.cloudinary.com/sfogid4w/image/upload/v1796747982/card18.webp" : `https://res.cloudinary.com/sfogid4w/image/upload/card${n}.webp`;
+// Warm reward images in the background, with limited concurrent requests.
+const rewardImageCache = new Map();
+function warmRewardImage(url) {
+    if (rewardImageCache.has(url)) return rewardImageCache.get(url).ready;
+    const img = new Image();
+    img.fetchPriority = 'low';
+    const ready = new Promise(resolve => {
+        img.onload = () => { if (img.decode) img.decode().catch(() => {}).then(resolve); else resolve(); };
+        img.onerror = () => { rewardImageCache.delete(url); resolve(); };
+    });
+    rewardImageCache.set(url, { img, ready });
+    img.src = url;
+    return ready;
+}
+async function preloadRewards() {
+    const urls = ['pack.webp', 'pack-white.webp', 'pack-orange.webp', 'pack-green.webp']
+        .map(name => 'https://res.cloudinary.com/sfogid4w/image/upload/' + name)
+        .concat(Array.from({ length: 20 }, (_, i) => cardURL(i + 1)));
+    for (let i = 0; i < urls.length; i += 3) {
+        await Promise.all(urls.slice(i, i + 3).map(warmRewardImage));
+    }
+}
+window.addEventListener('load', () => {
+    if ('requestIdleCallback' in window) window.requestIdleCallback(preloadRewards, { timeout: 1500 });
+    else setTimeout(preloadRewards, 300);
+}, { once: true });
 // Progress exists only for the lifetime of this page.
 const runStorage = new Map();
 const progressStorage = { getItem: key => runStorage.get(key) ?? null, setItem: (key, value) => runStorage.set(key, String(value)) };
@@ -172,6 +198,7 @@ function startFood(m) {
     stableFrames = 0;
     handFrames = [];
     sortTracks.clear();
+    sortVisualTracks.clear();
     sortElapsed = 0;
     potX = 600;
     potDir = 1;
@@ -212,11 +239,24 @@ function decide(accept) {
     award(accept === !f.bad, accept && f.bomb);
 }
 const sortTracks = new Map();
+const sortVisualTracks = new Map();
+function smoothSortLandmarks(p, label, t) {
+    const prev = sortVisualTracks.get(label);
+    const points = p.map((point, i) => {
+        if (!prev || t - prev.t > 320) return { ...point };
+        const old = prev.points[i];
+        const distance = Math.hypot((point.x - old.x) * W, (point.y - old.y) * H);
+        const alpha = distance < 2.5 ? 0 : distance < 12 ? .25 : distance < 30 ? .55 : .85;
+        return { ...point, x: old.x + (point.x - old.x) * alpha, y: old.y + (point.y - old.y) * alpha };
+    });
+    sortVisualTracks.set(label, { points, t });
+    return points;
+}
 let sortElapsed = 0, potDir = 1, foodId = 0;
 function grab(id = 'mouse', x = hx, y = hy) {
     if (mode !== 'sort' || paused || food.some(f => f.owner === id))
         return;
-    let f = food.filter(f => !f.owner && Math.hypot(f.x - x, f.y - y) < f.size * 1.15).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
+    let f = food.filter(f => !f.owner && Math.hypot(f.x - x, f.y - y) < f.size * (id === 'mouse' ? 1.15 : 1.4)).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
     if (f) {
         f.owner = id;
         f.touched = true;
@@ -261,26 +301,41 @@ function trackSort(t) {
     for (const h of handFrames) {
         if (mode !== 'sort')
             break;
-        const id = h.label, x = (1 - h.p[9].x) * W, y = h.p[9].y * H;
+        const id = h.label;
+        let x = (1 - h.p[9].x) * W, y = h.p[9].y * H;
         seen.add(id);
         let q = sortTracks.get(id) || { x, y, t, closed: false, vx: 0, vy: 0 };
         let dt = Math.max(.016, (t - q.t) / 1000);
+        const distance = Math.hypot(x - q.x, y - q.y);
+        const alpha = distance < 4 ? 0 : distance < 18 ? .32 : .85;
+        x = q.x + (x - q.x) * alpha;
+        y = q.y + (y - q.y) * alpha;
         q.vx = q.vx * .35 + clamp((x - q.x) / dt, -950, 950) * .65;
         q.vy = q.vy * .35 + clamp((y - q.y) / dt, -950, 950) * .65;
-        let closed = h.kind === 'open' ? false : h.kind === 'fist' ? true : q.closed;
-        if (closed) {
-            grab(id, x, y);
-            moveSort(id, x, y);
-        }
-        else if (q.closed) {
+        // Release on an open hand or an outward throw; re-arm after opening.
+        const angles = h.angles;
+        const open = h.kind === 'open' || angles.filter(a => a > 150).length >= 3;
+        const closed = open ? false : angles.filter(a => a < 150).length >= 3 ? true : q.closed;
+        if (open) {
             moveSort(id, x, y);
             release(id, q.vx, q.vy);
+            q.throwLocked = false;
+        } else if (closed && !q.throwLocked) {
+            grab(id, x, y);
+            moveSort(id, x, y);
+            const left = x <= W * .12 || (x < W * .32 && q.vx < -650);
+            const right = x >= W * .88 || (x > W * .68 && q.vx > 650);
+            if ((left || right) && food.some(f => f.owner === id)) {
+                const outward = left ? -1 : 1;
+                release(id, outward * Math.max(450, Math.abs(q.vx)), q.vy);
+                q.throwLocked = true;
+            }
         }
         Object.assign(q, { x, y, t, closed });
         sortTracks.set(id, q);
     }
     for (const [id, q] of sortTracks)
-        if (!seen.has(id) && t - q.t > 220) {
+        if (!seen.has(id) && t - q.t > 320) {
             let f = food.find(f => f.owner === id);
             if (f) {
                 f.owner = null;
@@ -310,8 +365,9 @@ function updateSort(dt) {
     for (const f of [...food]) {
         if (mode !== 'sort')
             break;
-        if (f.owner)
+        if (f.owner) {
             continue;
+        }
         f.vy += 91 * dt;
         f.x += f.vx * dt;
         f.y += f.vy * dt;
@@ -436,7 +492,7 @@ function classifyHand(p) {
     return e.filter(Boolean).length >= 3 ? 'open' : e[0] && e[1] && f[2] && f[3] ? 'v' : f.filter(Boolean).length >= 3 ? 'fist' : 'none';
 }
 function detect(t) {
-    if (video.readyState < 2 || video.currentTime === prevVideo || paused || t - lastDetect < 30)
+    if (video.readyState < 2 || video.currentTime === prevVideo || paused || t - lastDetect < (mode === 'sort' ? 0 : 30))
         return;
     lastDetect = t;
     prevVideo = video.currentTime;
@@ -461,8 +517,8 @@ function detect(t) {
             if (Math.abs(y - base) < .035)
                 nodReady = true;
             let cv = $('cameraBones');
-            cv.width = video.videoWidth;
-            cv.height = video.videoHeight;
+            if (cv.width !== video.videoWidth) cv.width = video.videoWidth;
+            if (cv.height !== video.videoHeight) cv.height = video.videoHeight;
             let cx = cv.getContext('2d');
             cx.fillStyle = '#b9ef9b';
             for (let a of p) {
@@ -474,11 +530,13 @@ function detect(t) {
                 return;
             let r = models.hand.detectForVideo(video, t);
             const cv = $('cameraBones');
-            cv.width = video.videoWidth;
-            cv.height = video.videoHeight;
+            if (cv.width !== video.videoWidth) cv.width = video.videoWidth;
+            if (cv.height !== video.videoHeight) cv.height = video.videoHeight;
             const cx = cv.getContext('2d');
             cx.clearRect(0, 0, cv.width, cv.height);
-            for (const p of r.landmarks) {
+            const visualLandmarks = r.landmarks.map((p, i) => mode === 'sort' ? smoothSortLandmarks(p, (r.handedness || r.handednesses)?.[i]?.[0]?.categoryName || String(i), t) : p);
+            for (const [i, p] of visualLandmarks.entries()) {
+                const label = (r.handedness || r.handednesses)?.[i]?.[0]?.categoryName || String(i);
                 cx.strokeStyle = '#00ff00';
                 cx.lineWidth = 3;
                 for (const e of handConnections) {
@@ -497,7 +555,7 @@ function detect(t) {
                     cx.fill();
                 }
             }
-            handFrames = r.landmarks.map((p, i) => ({ p, label: (r.handedness || r.handednesses)?.[i]?.[0]?.categoryName || String(i), kind: classifyHand(r.worldLandmarks?.[i] || p) }));
+            handFrames = r.landmarks.map((p, i) => ({ p: visualLandmarks[i], label: (r.handedness || r.handednesses)?.[i]?.[0]?.categoryName || String(i), kind: classifyHand(r.worldLandmarks?.[i] || p), angles: [[5,6,8],[9,10,12],[13,14,16],[17,18,20]].map(([a,b,c]) => { const q = r.worldLandmarks?.[i] || p; return fingerAngle(q[a],q[b],q[c]); }) }));
             if (mode === 'sort') {
                 trackSort(t);
                 $('tracking').textContent = `MediaPipe · ${handFrames.length} 手`;
@@ -1308,13 +1366,19 @@ update = function (dt) {
         panel('<div class="shade"><div class="dialog center">时间到啦！<button id="retry">重新挑战</button><button id="back">返回关卡</button></div></div>', [['retry', startCatch], ['back', levelMenu]]);
         return;
     }
-    if (selectedLevel === 1 && level01Target !== null && performance.now() - level01Seen < 180 && !keys.ArrowLeft && !keys.ArrowRight) {
-        catchX += (level01Target - catchX) * (1 - Math.exp(-32 * dt));
+    if (level01Target !== null && performance.now() - level01Seen < 240 && !keys.ArrowLeft && !keys.ArrowRight) {
+        catchX += (level01Target - catchX) * (1 - Math.exp(-55 * dt));
     }
-    if (keys.ArrowLeft)
+    if (keys.ArrowLeft) {
+        level01Target = null;
+        fistBase = null;
         catchX -= 500 * dt;
-    if (keys.ArrowRight)
+    }
+    if (keys.ArrowRight) {
+        level01Target = null;
+        fistBase = null;
         catchX += 500 * dt;
+    }
     catchX = clamp(catchX, 100, W - 100);
     catchSpawn -= dt;
     if (catchSpawn <= 0) {
@@ -1483,6 +1547,7 @@ function openPack() {
         [pool[i], pool[j]] = [pool[j], pool[i]];
     }
     let won = pool.slice(0, 2), token = runToken, level = selectedLevel;
+    won.forEach(n => warmRewardImage(cardURL(n)));
     setTimeout(() => {
         if (token !== runToken || mode !== 'pack' || level !== selectedLevel)
             return;
@@ -1502,7 +1567,7 @@ function openPack() {
                 if (token === runToken && mode === 'packcards' && selectedLevel === level && (gameType() !== 1) && !preview.interacted)
                     levelMenu();
             }, 4500);
-    }, 1700);
+    }, 700);
 }
 const priorCollection = collection;
 collection = function () {
@@ -1519,7 +1584,7 @@ detect = function (t) {
         return;
     }
     resetDwell();
-    if (!models.hand || video.readyState < 2 || video.currentTime === catchVideo || t - catchTick < (mode === 'catch' && selectedLevel === 1 ? 0 : 25))
+    if (!models.hand || video.readyState < 2 || video.currentTime === catchVideo || t - catchTick < (mode === 'catch' ? 0 : 25))
         return;
     catchVideo = video.currentTime;
     catchTick = t;
@@ -1541,7 +1606,7 @@ detect = function (t) {
         }
         let p = r.landmarks[0];
         if (!p) {
-            if (mode === 'catch' && selectedLevel === 1 && t - level01Seen < 180) return;
+            if (mode === 'catch' && t - level01Seen < 240) return;
             level01Target = null;
             pinchBase = null;
             fistBase = null;
@@ -1551,8 +1616,8 @@ detect = function (t) {
         }
         let q = r.worldLandmarks?.[0] || p, angles = [[5, 6, 8], [9, 10, 12], [13, 14, 16], [17, 18, 20]].map(([a, b, c]) => fingerAngle(q[a], q[b], q[c])), dist = (a, b) => Math.hypot(q[a].x - q[b].x, q[a].y - q[b].y, q[a].z - q[b].z), palm = Math.max(.001, dist(0, 9)), x = (1 - p[9].x) * W;
         if (mode === 'catch') {
-            // Level 01: responsive palm tracking with short gesture hysteresis.
-            if (selectedLevel === 1) {
+            // Shared catch controls: all six tomato collection levels.
+            {
                 if (paused) {
                     fistBase = null;
                     level01Target = null;
@@ -1561,7 +1626,7 @@ detect = function (t) {
                 const gap = dist(4, 8) / palm;
                 const curled = angles.slice(1).filter(a => a < 150).length >= 2;
                 const indexReach = dist(8, 5) / palm;
-                const fist = angles.filter(a => a < 145).length >= 3 && angles[0] < 145;
+                const fist = angles.filter(a => a < 150).length >= 3 && angles[0] < 150;
                 const pinch = curled && (angles[0] > 150 || indexReach > .72 || (pinchBase !== null && gap < .55));
                 if (pinch && (!fist || pinchBase !== null)) {
                     fistBase = null;
@@ -1569,41 +1634,23 @@ detect = function (t) {
                     pinchBase = gap;
                     const target = .55 + .90 * clamp((gap - .12) / 1.35, 0, 1);
                     potScale += (target - potScale) * .35;
-                } else if (fist || (fistBase && t - level01Seen < 180 && curled)) {
+                } else if (fist || (fistBase && t - level01Seen < 240 && curled)) {
                     pinchBase = null;
                     if (fist) level01Seen = t;
                     if (!fistBase) fistBase = { x, pot: catchX };
-                    level01Target = clamp(fistBase.pot + (x - fistBase.x) * 2.5, 100, W - 100);
+                    level01Target = clamp(fistBase.pot + (x - fistBase.x) * 3.0, 100, W - 100);
                     // Rebase at screen edges so reversing direction responds immediately.
                     if (level01Target === 100 || level01Target === W - 100) {
                         fistBase = { x, pot: level01Target };
                     }
                 } else {
                     pinchBase = null;
-                    fistBase = null;
-                    level01Target = null;
+                    if (angles.filter(a => a > 155).length >= 3 || t - level01Seen >= 240) {
+                        fistBase = null;
+                        level01Target = null;
+                    }
                 }
                 return;
-            }
-            let fist = angles.filter(a => a < 125).length >= 3;
-            if (fist) {
-                if (!fistBase)
-                    fistBase = { x, pot: catchX };
-                catchX = clamp(fistBase.pot + (x - fistBase.x) * 1.65, 100, W - 100);
-                pinchBase = null;
-            }
-            else {
-                fistBase = null;
-                if (angles.slice(1).filter(a => a < 145).length >= 2) {
-                    let d = dist(4, 8) / palm;
-                    if (pinchBase === null) {
-                        pinchBase = d;
-                        pinchScale = potScale;
-                    }
-                    potScale = clamp(pinchScale + (d - pinchBase) * .85, .55, 1.45);
-                }
-                else
-                    pinchBase = null;
             }
         }
         else {
@@ -2144,6 +2191,7 @@ function startNewRun() {
     transition = null;
     keys = {};
     sortTracks.clear();
+    sortVisualTracks.clear();
     packOpening = false;
     swipe = null;
     resetDwell();

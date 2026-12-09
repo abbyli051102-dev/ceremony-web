@@ -1250,6 +1250,7 @@ tomato = function (x, y, r = 42, rot = 0) {
 home();
 // Level 01: tomato-only catch and two-card tear-open reward.
 let caught = 0, potScale = 1, catchX = 600, catchSpawn = 0, swipe = null, packOpening = false, catchVideo = -1, catchTick = 0, pinchBase = null, pinchScale = 1, fistBase = null;
+let level01Target = null, level01Seen = -Infinity;
 const previousLevels = levelMenu, previousUpdate = update, previousDraw = draw, previousDetect = detect;
 levelMenu = function () {
     previousLevels();
@@ -1270,6 +1271,8 @@ function startCatch() {
     spoiled = 0;
     food = [];
     catchX = 380;
+    level01Target = null;
+    level01Seen = -Infinity;
     potScale = 1;
     catchSpawn = 0;
     pinchBase = null;
@@ -1304,6 +1307,9 @@ update = function (dt) {
         mode = 'catchfail';
         panel('<div class="shade"><div class="dialog center">时间到啦！<button id="retry">重新挑战</button><button id="back">返回关卡</button></div></div>', [['retry', startCatch], ['back', levelMenu]]);
         return;
+    }
+    if (selectedLevel === 1 && level01Target !== null && performance.now() - level01Seen < 180 && !keys.ArrowLeft && !keys.ArrowRight) {
+        catchX += (level01Target - catchX) * (1 - Math.exp(-32 * dt));
     }
     if (keys.ArrowLeft)
         catchX -= 500 * dt;
@@ -1513,15 +1519,16 @@ detect = function (t) {
         return;
     }
     resetDwell();
-    if (!models.hand || video.readyState < 2 || video.currentTime === catchVideo || t - catchTick < 25)
+    if (!models.hand || video.readyState < 2 || video.currentTime === catchVideo || t - catchTick < (mode === 'catch' && selectedLevel === 1 ? 0 : 25))
         return;
     catchVideo = video.currentTime;
     catchTick = t;
     try {
         let r = models.hand.detectForVideo(video, t), cv = $('cameraBones');
-        cv.width = video.videoWidth;
-        cv.height = video.videoHeight;
+        if (cv.width !== video.videoWidth) cv.width = video.videoWidth;
+        if (cv.height !== video.videoHeight) cv.height = video.videoHeight;
         let cx = cv.getContext('2d');
+        cx.clearRect(0, 0, cv.width, cv.height);
         for (let p of r.landmarks) {
             cx.strokeStyle = '#a4ef9b';
             cx.lineWidth = 3;
@@ -1534,6 +1541,8 @@ detect = function (t) {
         }
         let p = r.landmarks[0];
         if (!p) {
+            if (mode === 'catch' && selectedLevel === 1 && t - level01Seen < 180) return;
+            level01Target = null;
             pinchBase = null;
             fistBase = null;
             if (swipe && t - swipe.last > 220)
@@ -1542,30 +1551,37 @@ detect = function (t) {
         }
         let q = r.worldLandmarks?.[0] || p, angles = [[5, 6, 8], [9, 10, 12], [13, 14, 16], [17, 18, 20]].map(([a, b, c]) => fingerAngle(q[a], q[b], q[c])), dist = (a, b) => Math.hypot(q[a].x - q[b].x, q[a].y - q[b].y, q[a].z - q[b].z), palm = Math.max(.001, dist(0, 9)), x = (1 - p[9].x) * W;
         if (mode === 'catch') {
-            // Level 01: prioritize thumb-index pinch over a closed fist.
+            // Level 01: responsive palm tracking with short gesture hysteresis.
             if (selectedLevel === 1) {
-                if (paused)
-                    return;
-                const gap = dist(4, 8) / palm;
-                const curled = angles.slice(1).filter(a => a < 145).length >= 2;
-                const indexReach = dist(8, 5) / palm;
-                const pinch = curled && (angles[0] > 135 || indexReach > 0.65 || (pinchBase !== null && gap < 0.55));
-                if (pinch) {
+                if (paused) {
                     fistBase = null;
-                    pinchBase = gap;
-                    const target = 0.55 + 0.90 * clamp((gap - 0.12) / 1.35, 0, 1);
-                    potScale += (target - potScale) * 0.35;
+                    level01Target = null;
+                    return;
                 }
-                else {
+                const gap = dist(4, 8) / palm;
+                const curled = angles.slice(1).filter(a => a < 150).length >= 2;
+                const indexReach = dist(8, 5) / palm;
+                const fist = angles.filter(a => a < 145).length >= 3 && angles[0] < 145;
+                const pinch = curled && (angles[0] > 150 || indexReach > .72 || (pinchBase !== null && gap < .55));
+                if (pinch && (!fist || pinchBase !== null)) {
+                    fistBase = null;
+                    level01Target = null;
+                    pinchBase = gap;
+                    const target = .55 + .90 * clamp((gap - .12) / 1.35, 0, 1);
+                    potScale += (target - potScale) * .35;
+                } else if (fist || (fistBase && t - level01Seen < 180 && curled)) {
                     pinchBase = null;
-                    if (angles.filter(a => a < 125).length >= 3) {
-                        if (!fistBase)
-                            fistBase = { x, pot: catchX };
-                        catchX = clamp(fistBase.pot + (x - fistBase.x) * 1.65, 100, W - 100);
+                    if (fist) level01Seen = t;
+                    if (!fistBase) fistBase = { x, pot: catchX };
+                    level01Target = clamp(fistBase.pot + (x - fistBase.x) * 2.5, 100, W - 100);
+                    // Rebase at screen edges so reversing direction responds immediately.
+                    if (level01Target === 100 || level01Target === W - 100) {
+                        fistBase = { x, pot: level01Target };
                     }
-                    else {
-                        fistBase = null;
-                    }
+                } else {
+                    pinchBase = null;
+                    fistBase = null;
+                    level01Target = null;
                 }
                 return;
             }
